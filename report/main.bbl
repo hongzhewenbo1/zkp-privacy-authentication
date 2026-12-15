@@ -1,0 +1,243 @@
+\begin{thebibliography}{34}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Sakimura et~al.(2014)Sakimura, Bradley, Jones, de~Medeiros, and
+  Mortimore]{sakimura2014}
+Nat Sakimura, John Bradley, Michael Jones, Breno de~Medeiros, and Chuck
+  Mortimore.
+\newblock {OpenID Connect} core 1.0.
+\newblock OpenID Foundation, 2014.
+\newblock \url{https://openid.net/specs/openid-connect-core-1_0.html}.
+
+\bibitem[Fett et~al.(2017)Fett, K{\"u}sters, and Schmitz]{fett2017}
+Daniel Fett, Ralf K{\"u}sters, and Guido Schmitz.
+\newblock The web {SSO} standard {OpenID Connect}: In-depth formal security
+  analysis and security guidelines.
+\newblock In \emph{2017 {IEEE} 30th Computer Security Foundations Symposium},
+  pages 197--212. IEEE, 2017.
+
+\bibitem[Fett et~al.(2025)Fett, Yasuda, and Campbell]{fett2025}
+Daniel Fett, Kristina Yasuda, and Brian Campbell.
+\newblock Selective disclosure for {JSON} web tokens ({SD-JWT}).
+\newblock RFC 9901, 2025.
+\newblock \url{https://www.rfc-editor.org/rfc/rfc9901}.
+
+\bibitem[M{\"u}hle et~al.(2018)M{\"u}hle, Gr{\"u}ner, Gayvoronskaya, and
+  Meinel]{muehle2018}
+Alexander M{\"u}hle, Andreas Gr{\"u}ner, Tatiana Gayvoronskaya, and Christoph
+  Meinel.
+\newblock A survey on essential components of a self-sovereign identity.
+\newblock \emph{Computer Science Review}, 30:\penalty0 80--86, 2018.
+
+\bibitem[Soltani et~al.(2021)Soltani, Nguyen, and An]{soltani2021}
+Reza Soltani, Uyen~Trang Nguyen, and Aijun An.
+\newblock A survey of self-sovereign identity ecosystem.
+\newblock \emph{Security and Communication Networks}, 2021:\penalty0 8873429,
+  2021.
+
+\bibitem[Schardong and Cust{\'o}dio(2022)]{schardong2022}
+Frederico Schardong and Ricardo Cust{\'o}dio.
+\newblock Self-sovereign identity: A systematic review, mapping and taxonomy.
+\newblock \emph{Sensors}, 22\penalty0 (15):\penalty0 5641, 2022.
+
+\bibitem[Hardt(2012)]{hardt2012}
+Dick Hardt.
+\newblock The {OAuth} 2.0 authorization framework.
+\newblock RFC 6749, 2012.
+\newblock \url{https://www.rfc-editor.org/rfc/rfc6749}.
+
+\bibitem[Allen(2016)]{allen2016}
+Christopher Allen.
+\newblock The path to self-sovereign identity.
+\newblock Life With Alacrity, 2016.
+\newblock
+  \url{https://www.lifewithalacrity.com/2016/04/the-path-to-self-soverereign-identity.html}.
+
+\bibitem[Sporny et~al.(2022{\natexlab{a}})Sporny, Longley, and
+  Chadwick]{sporny2022vc}
+Manu Sporny, Dave Longley, and David Chadwick.
+\newblock Verifiable credentials data model v1.1.
+\newblock W3C Recommendation, 2022{\natexlab{a}}.
+\newblock \url{https://www.w3.org/TR/vc-data-model/}.
+
+\bibitem[Sporny et~al.(2022{\natexlab{b}})Sporny, Longley, Sabadello, Reed,
+  Steele, and Allen]{sporny2022did}
+Manu Sporny, Dave Longley, Markus Sabadello, Drummond Reed, Orie Steele, and
+  Christopher Allen.
+\newblock Decentralized identifiers ({DIDs}) v1.0.
+\newblock W3C Recommendation, 2022{\natexlab{b}}.
+\newblock \url{https://www.w3.org/TR/did-core/}.
+
+\bibitem[{European Parliament and Council of the European
+  Union}(2024)]{eidas2024}
+{European Parliament and Council of the European Union}.
+\newblock Regulation ({EU}) 2024/1183 of the {European} {Parliament} and of the
+  {Council} amending regulation ({EU}) no 910/2014 as regards establishing the
+  {European} digital identity framework, 2024.
+\newblock \url{https://eur-lex.europa.eu/eli/reg/2024/1183/oj}.
+
+\bibitem[Gr{\"u}ner et~al.(2019)Gr{\"u}ner, M{\"u}hle, and Meinel]{gruener2019}
+Andreas Gr{\"u}ner, Alexander M{\"u}hle, and Christoph Meinel.
+\newblock An integration architecture to enable service providers for
+  self-sovereign identity.
+\newblock In \emph{2019 {IEEE} 18th International Symposium on Network
+  Computing and Applications}, pages 1--5. IEEE, 2019.
+
+\bibitem[Goldwasser et~al.(1989)Goldwasser, Micali, and
+  Rackoff]{goldwasser1989}
+Shafi Goldwasser, Silvio Micali, and Charles Rackoff.
+\newblock The knowledge complexity of interactive proof systems.
+\newblock \emph{SIAM Journal on Computing}, 18\penalty0 (1):\penalty0 186--208,
+  1989.
+
+\bibitem[Chaum(1985)]{chaum1985}
+David Chaum.
+\newblock Security without identification: Transaction systems to make big
+  brother obsolete.
+\newblock \emph{Communications of the {ACM}}, 28\penalty0 (10):\penalty0
+  1030--1044, 1985.
+
+\bibitem[Camenisch and Lysyanskaya(2001)]{camenisch2001}
+Jan Camenisch and Anna Lysyanskaya.
+\newblock An efficient system for non-transferable anonymous credentials with
+  optional anonymity revocation.
+\newblock In \emph{Advances in Cryptology --- {EUROCRYPT} 2001}, volume 2045 of
+  \emph{LNCS}, pages 93--118. Springer, 2001.
+
+\bibitem[Camenisch and Van~Herreweghen(2002)]{camenisch2002}
+Jan Camenisch and Els Van~Herreweghen.
+\newblock Design and implementation of the {Idemix} anonymous credential
+  system.
+\newblock In \emph{Proceedings of the 9th {ACM} Conference on Computer and
+  Communications Security}, pages 21--30. ACM, 2002.
+
+\bibitem[Brickell et~al.(2004)Brickell, Camenisch, and Chen]{brickell2004}
+Ernie Brickell, Jan Camenisch, and Liqun Chen.
+\newblock Direct anonymous attestation.
+\newblock In \emph{Proceedings of the 11th {ACM} Conference on Computer and
+  Communications Security}, pages 132--145. ACM, 2004.
+
+\bibitem[Boneh et~al.(2004)Boneh, Boyen, and Shacham]{boneh2004}
+Dan Boneh, Xavier Boyen, and Hovav Shacham.
+\newblock Short group signatures.
+\newblock In \emph{Advances in Cryptology --- {CRYPTO} 2004}, volume 3152 of
+  \emph{LNCS}, pages 41--55. Springer, 2004.
+
+\bibitem[Sonnino et~al.(2019)Sonnino, Al-Bassam, Bano, Meiklejohn, and
+  Danezis]{sonnino2019}
+Alberto Sonnino, Mustafa Al-Bassam, Shehar Bano, Sarah Meiklejohn, and George
+  Danezis.
+\newblock Coconut: Threshold issuance selective disclosure credentials with
+  applications to distributed ledgers.
+\newblock In \emph{Network and Distributed System Security Symposium}, 2019.
+
+\bibitem[Hammann et~al.(2020)Hammann, Sasse, and Basin]{hammann2020}
+Sven Hammann, Ralf Sasse, and David Basin.
+\newblock Privacy-preserving {OpenID Connect}.
+\newblock In \emph{Proceedings of the 15th {ACM} Asia Conference on Computer
+  and Communications Security}, pages 277--289. ACM, 2020.
+\newblock \url{https://doi.org/10.1145/3320269.3384724}.
+
+\bibitem[Schnorr(1991)]{schnorr1991}
+Claus-Peter Schnorr.
+\newblock Efficient signature generation by smart cards.
+\newblock \emph{Journal of Cryptology}, 4\penalty0 (3):\penalty0 161--174,
+  1991.
+
+\bibitem[Pedersen(1992)]{pedersen1991}
+Torben~Pryds Pedersen.
+\newblock Non-interactive and information-theoretic secure verifiable secret
+  sharing.
+\newblock In \emph{Advances in Cryptology --- {CRYPTO} 1991}, volume 576 of
+  \emph{LNCS}, pages 129--140. Springer, 1992.
+
+\bibitem[Cramer et~al.(1994)Cramer, Damg{\aa}rd, and Schoenmakers]{cramer1994}
+Ronald Cramer, Ivan Damg{\aa}rd, and Berry Schoenmakers.
+\newblock Proofs of partial knowledge and simplified design of witness hiding
+  protocols.
+\newblock In \emph{Advances in Cryptology --- {CRYPTO} 1994}, volume 839 of
+  \emph{LNCS}, pages 174--187. Springer, 1994.
+
+\bibitem[Fiat and Shamir(1987)]{fiat1986}
+Amos Fiat and Adi Shamir.
+\newblock How to prove yourself: Practical solutions to identification and
+  signature problems.
+\newblock In \emph{Advances in Cryptology --- {CRYPTO} 1986}, volume 263 of
+  \emph{LNCS}, pages 186--194. Springer, 1987.
+
+\bibitem[Groth(2016)]{groth2016}
+Jens Groth.
+\newblock On the size of pairing-based non-interactive arguments.
+\newblock In \emph{Advances in Cryptology --- {EUROCRYPT} 2016}, volume 9666 of
+  \emph{LNCS}, pages 305--326. Springer, 2016.
+
+\bibitem[Gabizon et~al.(2019)Gabizon, Williamson, and Ciobotaru]{gabizon2019}
+Ariel Gabizon, Zachary~J. Williamson, and Oana Ciobotaru.
+\newblock {PLONK}: Permutations over {Lagrange}-bases for oecumenical
+  noninteractive arguments of knowledge.
+\newblock Cryptology ePrint Archive, Paper 2019/953, 2019.
+\newblock \url{https://eprint.iacr.org/2019/953}.
+
+\bibitem[B{\"u}nz et~al.(2018)B{\"u}nz, Bootle, Boneh, Poelstra, Wuille, and
+  Maxwell]{buenz2018}
+Benedikt B{\"u}nz, Jonathan Bootle, Dan Boneh, Andrew Poelstra, Pieter Wuille,
+  and Greg Maxwell.
+\newblock Bulletproofs: Short proofs for confidential transactions and more.
+\newblock In \emph{2018 {IEEE} Symposium on Security and Privacy}, pages
+  315--334. IEEE, 2018.
+
+\bibitem[Ben-Sasson et~al.(2018)Ben-Sasson, Bentov, Horesh, and
+  Riabzev]{bensasson2018}
+Eli Ben-Sasson, Iddo Bentov, Yinon Horesh, and Michael Riabzev.
+\newblock Scalable, transparent, and post-quantum secure computational
+  integrity.
+\newblock Cryptology ePrint Archive, Paper 2018/046, 2018.
+\newblock \url{https://eprint.iacr.org/2018/046}.
+
+\bibitem[Ben-Sasson et~al.(2014)Ben-Sasson, Chiesa, Garman, Green, Miers,
+  Tromer, and Virza]{bensasson2014}
+Eli Ben-Sasson, Alessandro Chiesa, Christina Garman, Matthew Green, Ian Miers,
+  Eran Tromer, and Madars Virza.
+\newblock Zerocash: Decentralized anonymous payments from {Bitcoin}.
+\newblock In \emph{2014 {IEEE} Symposium on Security and Privacy}, pages
+  459--474. IEEE, 2014.
+
+\bibitem[Lee et~al.(2021)Lee, Choi, Kim, and Oh]{lee2021}
+Jeonghyuk Lee, Jaekyung Choi, Jihye Kim, and Hyunok Oh.
+\newblock Privacy-preserving identity management system.
+\newblock Cryptology ePrint Archive, Paper 2021/1459, 2021.
+\newblock \url{https://eprint.iacr.org/2021/1459}.
+
+\bibitem[Luong and Park(2023)]{luong2023}
+Duc~Anh Luong and Jong~Hwan Park.
+\newblock Privacy-preserving identity management system on blockchain using
+  zk-{SNARK}.
+\newblock \emph{{IEEE} Access}, 11:\penalty0 1840--1853, 2023.
+\newblock \url{https://doi.org/10.1109/ACCESS.2022.3233828}.
+
+\bibitem[Pauwels(2021)]{pauwels2021}
+Pieter Pauwels.
+\newblock zk{KYC}: A solution concept for {KYC} without knowing your customer,
+  leveraging self-sovereign identity and zero-knowledge proofs.
+\newblock Cryptology ePrint Archive, Paper 2021/907, 2021.
+\newblock \url{https://eprint.iacr.org/2021/907}.
+
+\bibitem[Rosenberg et~al.(2023)Rosenberg, White, Garman, and
+  Miers]{rosenberg2023}
+Michael Rosenberg, Jacob White, Christina Garman, and Ian Miers.
+\newblock zk-creds: Flexible anonymous credentials from {zkSNARKs} and existing
+  identity infrastructure.
+\newblock In \emph{2023 {IEEE} Symposium on Security and Privacy}, pages
+  790--808. IEEE, 2023.
+
+\bibitem[{Certicom Research}(2010)]{sec2}
+{Certicom Research}.
+\newblock {SEC} 2: Recommended elliptic curve domain parameters, version 2.0,
+  2010.
+\newblock \url{https://www.secg.org/sec2-v2.pdf}.
+
+\end{thebibliography}

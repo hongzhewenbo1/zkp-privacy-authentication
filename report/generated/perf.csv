@@ -1,0 +1,4 @@
+scenario,prove_ms,verify_ms,proof_bytes,disclosed_bytes
+Plain disclosure,0.0020,0.0001,44,44
+Schnorr login,4.4998,3.7197,194,0
+Selective presentation,82.5306,68.0745,1819,2

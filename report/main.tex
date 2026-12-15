@@ -1,0 +1,490 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{tubreport}
+\renewcommand{\tubrunning}{Zero-Knowledge Authentication}
+\renewcommand{\pubdate}{15 December 2025}
+\hypersetup{
+  pdftitle={Zero-Knowledge Proofs for Privacy-Enhancing Authentication},
+  pdfauthor={Hongzhe Wang}
+}
+\input{generated/numbers.tex}
+
+\title{Zero-Knowledge Proofs for Privacy-Enhancing Authentication}
+\author{Hongzhe Wang}
+
+\begin{document}
+
+\tubfront
+  {Zero-Knowledge Proofs for Privacy-Enhancing Authentication}
+  {Federated login, self-sovereign identity, and a runnable selective-disclosure prototype}
+  {Hongzhe Wang}
+  {15 December 2025}
+
+\begin{abstract}
+\noindent
+Authentication systems differ less in the cryptography they name than in who learns what during a login.
+This report classifies centralized, federated, user-centric, and self-sovereign architectures, then separates three privacy tools that are often collapsed into one phrase: pairwise pseudonyms, salted selective disclosure, and zero-knowledge predicates.
+The working example is an age gate.
+A relying party needs to learn that the holder is at least 18, and does not need the date of birth.
+RFC~9901 (SD-JWT) and Privacy-Preserving OpenID Connect solve neighbouring problems and do not solve this one.
+A prototype on secp256k1 makes the distinction concrete.
+The holder reveals a country code and proves the age predicate with a Pedersen commitment, eight Cramer--Damg{\aa}rd--Schoenmakers bit proofs, and one linking Schnorr proof.
+Over \BenchRuns{} runs the presentation takes \SelectProveMs\,ms to build and \SelectVerifyMs\,ms to check, occupies \SelectBytes{} bytes, and discloses \SelectDisclosed{} bytes.
+A plaintext credential of the same attributes is \PlainBytes{} bytes and is assembled in \PlainProveMs\,ms.
+Verification costs about as much as proving, which is the signature of a sigma protocol and not of a zk-SNARK.
+The prototype also shows its own gap: the country string is not bound by an issuer signature, so swapping it does not invalidate the age proof.
+\end{abstract}
+
+\vspace{0.4em}
+\noindent\textbf{Additional Key Words and Phrases:}
+zero-knowledge proofs, identity management, self-sovereign identity, OpenID Connect, selective disclosure.
+
+\vspace{0.8em}
+
+\section{Introduction}
+\label{sec:intro}
+
+The seminar brief asks for three things: a categorization of authentication systems, a review of the privacy techniques those systems actually use, and a feasibility judgement of zero-knowledge proofs in terms of performance and cost.
+The interesting part of the third question is not whether a proof can be computed at all.
+It is which statement is being proved, who still sees the attribute, and what a deployment pays for that hiding.
+
+Consider a single relying party that sells a service restricted to adults in a given country.
+Four designs all ``authenticate the user'' and leak different data.
+
+\begin{itemize}
+  \item A central account store sees the password, the date of birth, the country, and the fact of the visit.
+  \item An OpenID Connect login can hide the password from the relying party, but the identity provider sees the relying party, and a stable subject identifier lets relying parties correlate the same person \cite{sakimura2014,fett2017}.
+  \item An SD-JWT holder can reveal the country and withhold the date of birth \cite{fett2025}.
+        The relying party still cannot check ``at least 18'' unless the issuer minted that predicate as its own claim, or the holder reveals the date.
+  \item A zero-knowledge presentation can prove the predicate and reveal the country.
+        That is a different cryptographic object, with a different cost, and it is the one this report implements.
+\end{itemize}
+
+The review covers roughly 2015--2025, with the classical definitions kept only as far as the later systems need them.
+Section~\ref{sec:taxonomy} classifies the architectures.
+Section~\ref{sec:techniques} separates the privacy mechanisms and the proof systems.
+Section~\ref{sec:systems} reads the three seed papers against SD-JWT, anonymous credentials, and the European Digital Identity Wallet.
+Section~\ref{sec:prototype} specifies the prototype.
+Section~\ref{sec:feasibility} reports the measurements and says what they do not license.
+Section~\ref{sec:gaps} lists the research gaps that survive the demo.
+
+\section{A taxonomy of authentication}
+\label{sec:taxonomy}
+
+The useful axis is not ``uses a password'' against ``uses a blockchain''.
+It is where the credential lives, who is online at login, and which party can link two visits.
+Surveys of self-sovereign identity already use variants of this split \cite{muehle2018,soltani2021,schardong2022}.
+Table~\ref{tab:taxonomy} is the version used in the rest of the report.
+
+\begin{table}[ht]
+  \centering
+  \caption{What each architecture reveals during a successful login. ``IdP'' is the identity provider, ``RP'' the relying party.}
+  \label{tab:taxonomy}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Architecture & Who vouches & Online at login & Default leak \\
+    \midrule
+    Centralized & The service itself & The service & Password, attributes, visit \\
+    Federated & An IdP inside a federation & IdP and RP & IdP learns the RP; shared identifier \\
+    User-centric & An IdP the user picks & IdP and RP & Same leaks, weaker prior trust \\
+    Self-sovereign & An issuer, held by the user & Holder and RP & Whatever the presentation contains \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Centralized accounts}
+
+The service stores the account and checks the secret.
+Privacy is an access-control problem: the database is the identity.
+Nothing in this architecture minimizes disclosure, because the service already holds the attributes it later ``asks for''.
+It remains the deployment baseline, and every other architecture is a proposal for moving that database.
+
+\subsection{Federated login}
+
+Security Assertion Markup Language and, later, OpenID Connect let many relying parties trust one identity provider \cite{sakimura2014,hardt2012}.
+The password stays at the provider.
+That is a real gain.
+It is not a privacy gain against the provider.
+In the authorization-code flow the provider redirects the user to a specific redirect URI, so it learns which relying party was contacted.
+If the \texttt{sub} claim is stable across clients, two relying parties can compare notes and rebuild the user's map of accounts.
+Fett, K{\"u}sters, and Schmitz give the formal account of what the standard does and does not guarantee \cite{fett2017}.
+Pairwise subject identifiers, which the core specification already allows, cut the second leak and leave the first.
+
+\subsection{User-centric login}
+
+``Sign in with a provider the user chose'' sits between federation and self-sovereignty \cite{soltani2021}.
+The user picks Google or a bank.
+The provider and the relying party need not have a pre-existing bilateral contract.
+The information flow is still the OpenID Connect flow.
+Choosing the provider is control over the intermediary, not control over the attributes.
+
+\subsection{Self-sovereign identity}
+
+Allen's 2016 note is a list of principles, not a protocol \cite{allen2016}.
+The protocols that followed split the principal into three roles.
+An issuer signs a credential.
+A holder stores it.
+A verifier checks a presentation and need not call the issuer at the moment of use \cite{muehle2018,sporny2022vc,sporny2022did}.
+Decentralized identifiers name the holder without a central registry.
+Verifiable credentials carry the claims.
+Neither document, by itself, hides a claim.
+Hiding is a property of the presentation, and that is where commitments, selective disclosure, and zero-knowledge proofs enter.
+
+The European Digital Identity Framework, Regulation (EU) 2024/1183, pushes this shape into a regulated wallet \cite{eidas2024}.
+The engineering constraint is interoperability with existing OpenID Connect deployments, not a green-field ledger.
+Gr{\"u}ner, M{\"u}hle, and Meinel had already treated that bridge as an architecture problem: a gateway that lets an unmodified relying party consume a self-sovereign login \cite{gruener2019}.
+A gateway reintroduces an online party.
+Whatever it sees is no longer held only by the user.
+
+\section{Privacy techniques and proof systems}
+\label{sec:techniques}
+
+\subsection{What ``not revealing the attribute'' can mean}
+
+Three constructions are regularly described as selective disclosure.
+They are not interchangeable.
+
+\paragraph{Pairwise identifiers.}
+The provider gives each relying party a different subject string.
+Visits to two parties do not share a join key.
+The provider still sees both visits, and any attribute it releases is released in full.
+
+\paragraph{Salted disclosure.}
+The issuer signs a list of digests.
+The holder hands over the cleartext and the salt for the claims it wants to show.
+The verifier recomputes the digest and checks the signature.
+SD-JWT is this construction, standardized as RFC~9901 in November 2025 \cite{fett2025}.
+Undisclosed claims stay hidden provided the salt is unpredictable, so a verifier cannot grind a low-entropy date of birth against the digest.
+The disclosed claim is still the claim.
+There is no way, inside SD-JWT, to prove that a hidden date is in 2000 or earlier.
+
+\paragraph{A predicate proof.}
+The verifier accepts a statement such as \(a \ge 18\) and obtains no other function of \(a\).
+This is the classical zero-knowledge guarantee: completeness, soundness, and zero knowledge, in the sense of Goldwasser, Micali, and Rackoff \cite{goldwasser1989}.
+Anonymous credentials were built for exactly this shape of statement long before the current wallet standards.
+Chaum's unlinkable credentials \cite{chaum1985}, Camenisch--Lysyanskaya signatures \cite{camenisch2001}, Idemix \cite{camenisch2002}, and direct anonymous attestation \cite{brickell2004} are the lineage.
+BBS signatures \cite{boneh2004} and threshold credentials such as Coconut \cite{sonnino2019} are the forms most often discussed for ledgers and verifiable credentials.
+
+A system can use all three at once.
+Privacy-Preserving OpenID Connect is, at heart, a pairwise and unlinkable redesign of a federated login \cite{hammann2020}.
+It does not become a predicate proof by being careful about identifiers.
+
+\subsection{Proof systems, and why the cost differs}
+
+A Schnorr proof shows knowledge of a discrete logarithm \cite{schnorr1991}.
+A Pedersen commitment \(C = aG + rH\) hides \(a\) if the discrete log of \(H\) base \(G\) is unknown, and binds the holder to \(a\) under the same assumption \cite{pedersen1991}.
+An OR proof, in the form of Cramer, Damg{\aa}rd, and Schoenmakers, shows that one of two witnesses is known without showing which \cite{cramer1994}.
+The Fiat--Shamir transform removes the interaction by hashing the transcript \cite{fiat1986}.
+Composed, these are enough for an age check.
+They are also the wrong tool once the statement is a general circuit: the proof is linear in the number of bits, and the verifier repeats the prover's scalar multiplications.
+
+The systems that changed the cost model are succinct arguments.
+Groth's 2016 construction has a constant number of group elements and a verification equation of a few pairings, at the price of a structured reference string \cite{groth2016}.
+PLONK moves that string toward a universal setup \cite{gabizon2019}.
+Bulletproofs give logarithmic range proofs with no trusted setup and with verification that is still linear in the circuit \cite{buenz2018}.
+STARKs drop the setup and the pairing assumption and pay in proof size \cite{bensasson2018}.
+Zerocash is the demonstration that a succinct proof can carry a whole payment predicate, not an illustration that every login should be a circuit \cite{bensasson2014}.
+
+Table~\ref{tab:families} is the comparison that matters for an identity architect.
+The prototype in Section~\ref{sec:prototype} occupies the first row on purpose.
+Measuring a sigma protocol and then quoting it as a zk-SNARK benchmark is a category error.
+
+\begin{table}[ht]
+  \centering
+  \caption{Cost shape of the proof families used for credentials. Sizes are the usual engineering order of magnitude, not a new measurement.}
+  \label{tab:families}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+    \toprule
+    Family & Proof and verification & What an identity system pays \\
+    \midrule
+    Sigma protocols (Schnorr, CDS) &
+      Linear in the statement. Verifier repeats the prover's work. No setup. &
+      Simple predicates, hardware that already multiplies on a standard curve. \\
+    Bulletproofs &
+      Logarithmic size, no setup, linear verification. &
+      Range proofs where a trusted setup is unacceptable. \\
+    zk-SNARK (Groth16, PLONK) &
+      Constant-size proof, cheap verification, a structured reference string. &
+      Mobile presentation of a larger circuit, if someone can govern the setup. \\
+    zk-STARK &
+      No setup, post-quantum hash assumptions, much larger proofs. &
+      Cases where the setup and the pairing assumption are both refused. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Zero knowledge in federated login and wallets}
+\label{sec:systems}
+
+\subsection{Privacy-Preserving OpenID Connect}
+
+Hammann, Sasse, and Basin redesign OpenID Connect so that the identity provider does not learn which relying party the user is authenticating to, and so that relying parties receive unlinkable identifiers \cite{hammann2020}.
+The paper is a protocol with a Tamarin model, not a compiler from attributes to circuits.
+That is the right tool for the leak in Section~\ref{sec:taxonomy}: the provider's view of the redirect, and the shared \texttt{sub}.
+It does not let the user prove a predicate over a claim the provider must not see.
+Treating POIDC as a zero-knowledge identity system confuses unlinkability with data minimization.
+Both are privacy properties.
+They fail in different lawsuits.
+
+\subsection{A commit-and-prove self-sovereign credential}
+
+Lee, Choi, Kim, and Oh put a zk-SNARK under a verifiable credential \cite{lee2021}.
+The holder commits to claims, the issuer signs the commitment, and a later presentation proves an arbitrary relation over the committed values.
+They are explicit that selective disclosure and range proofs are special cases, not the goal.
+The engineering observation that matters here is where they put the hash.
+Checking a commitment inside the circuit dominated proving time.
+Moving that check outside the relation, and leaving the circuit to test equality of its public inputs, cut the hash from about 0.5\,s to about 0.1\,ms on a 32-bit input, and a single 32-bit conditional then proved in 3.8\,ms.
+The lesson for feasibility is not the constant.
+It is that a careless encoding of a cheap check inside a succinct proof dominates the user-visible latency.
+
+\subsection{Traceability as a requirement, not an accident}
+
+Luong and Park start from the opposite regulatory pressure \cite{luong2023}.
+A fully hidden credential is also a credential that cannot be revoked against a named person.
+Their design keeps the identity provider from learning the holder's real identity, uses a zk-SNARK for selective disclosure and against credential sharing, and distributes a tracing secret with Shamir sharing so that a threshold of blockchain participants can open a misbehaving user.
+The security argument in the paper is informal and game-based.
+The architectural point does not depend on that argument being tight.
+Any wallet that must satisfy both GDPR data minimization and anti-money-laundering duties will grow a tracing path.
+zkKYC is the same tension stated as a requirements note rather than a protocol \cite{pauwels2021}.
+A feasibility study that reports only prover time, and never the cost of the tracing path, has answered the wrong question.
+
+\subsection{What is actually being deployed}
+
+zk-creds shows how to wrap existing identity documents in a succinct credential so that a verifier does not have to adopt a new issuer \cite{rosenberg2023}.
+That is the legacy problem in research form.
+The standards track has, for now, chosen the cheaper object.
+RFC~9901 ships salted hashes and an optional key-binding JWT \cite{fett2025}.
+It composes with OpenID for verifiable presentations and with the wallet architecture of Regulation 2024/1183 \cite{eidas2024}.
+It does not evaluate a circuit.
+A production age gate on top of SD-JWT is therefore usually a claim the issuer computed, of the form \texttt{over\_18: true}, not a proof about a hidden date.
+That design is faster, easier to audit, and strictly less expressive.
+The prototype below is the missing object, built small enough to time.
+
+\section{Prototype}
+\label{sec:prototype}
+
+\subsection{Statement}
+
+The holder has an integer age \(a\) and a country string.
+The verifier supplies a threshold \(T\) and a context string.
+The presentation reveals the country and proves
+\[
+  T \le a < T + 2^{8}
+\]
+without revealing \(a\).
+The bound is deliberate.
+Eight bits are enough for an age gate from 18 to 273 and small enough that a linear proof still returns in a fraction of a second in Python.
+A 32-bit range would demonstrate patience, not a different protocol.
+
+The group is secp256k1 \cite{sec2}.
+\(G\) is the standard generator.
+\(H\) is a try-and-increment hash into the curve, so the discrete logarithm of \(H\) is not known to the program.
+Scalar multiplication uses Jacobian coordinates and one inversion at the end.
+The code is not constant-time and is not a library to ship.
+
+\subsection{Protocols}
+
+Login is Schnorr's identification protocol, made non-interactive.
+The public key is \(X = xG\).
+The holder samples \(k\), sends \(R = kG\), and the challenge \(c = \mathrm{H}(\texttt{``dl''}, \mathit{ctx}, X, R)\) is a SHA-256 digest reduced modulo the group order.
+The response is \(s = k + cx\).
+The verifier checks \(sG = R + cX\).
+
+The age is committed as \(C = aG + rH\).
+Write \(d = a - T = \sum_{i=0}^{7} b_i 2^{i}\) with \(b_i \in \{0,1\}\), and commit to each bit, \(C_i = b_i G + r_i H\).
+For each bit the holder gives a Fiat--Shamir OR proof that \(C_i\) opens to 0 or to 1.
+A final Schnorr proof in base \(H\) shows
+\[
+  C - TG - \sum_{i=0}^{7} 2^{i} C_i = \rho H
+\]
+for a randomness \(\rho\) known to the holder.
+The verifier recomputes every challenge from the points and rejects the presentation if any equation fails.
+The context and the threshold are inside every hash, so a proof for ``at least 18'' does not verify as a proof for ``at least 21''.
+
+Two presentations of the same age differ in every nonce.
+The serialized presentation contains the country and does not contain a field named age.
+That is necessary and not sufficient for zero knowledge.
+The argument is the standard one: each sigma protocol has an honest-verifier simulator, the OR simulator fabricates the false branch, and Fiat--Shamir is zero knowledge in the random-oracle model.
+The report does not replay that proof.
+The tests check the properties a reader can re-run: an honest age in range is accepted, ages 17 and 274 are refused by the prover, a flipped response byte is rejected, and two honest proofs of age 24 are not equal as byte strings.
+
+\subsection{What the presentation does not bind}
+
+The country is a string next to the proof, not a committed attribute under an issuer's signature.
+The test \texttt{test\_swapped\_country\_still\_proves\_only\_the\_predicate} changes \texttt{DE} to \texttt{US} and the verifier still accepts.
+That is the correct behaviour of the protocol as specified, and it is not a credential.
+Lee et al.\ and zk-creds both exist because the issuer's signature has to sit inside the statement \cite{lee2021,rosenberg2023}.
+Adding it would be a second commitment and a signature verification, not a change to the range proof.
+It was left out so the gap stays visible in the test log rather than disappearing into a paragraph of future work.
+
+\subsection{How to run it}
+
+The package uses the Python standard library only.
+From the project root:
+
+\begin{lstlisting}
+python3 -m unittest discover -s tests -v
+python3 -m zkauth demo
+python3 -m zkauth present --age 24 --country DE
+python3 -m zkauth bench
+\end{lstlisting}
+
+\texttt{bench} rewrites \texttt{report/generated/numbers.tex}.
+The figures in the next section expand those macros, so a fresh run and a fresh \texttt{latexmk} stay consistent.
+On this machine the interpreter was CPython~3.13.
+
+\section{Feasibility: time, bytes, and money}
+\label{sec:feasibility}
+
+\subsection{Measurement}
+
+Each cell in Table~\ref{tab:cost} is a median of \BenchRuns{} runs after one warmup, using \texttt{time.perf\_counter}.
+Plain disclosure builds the JSON object \texttt{\{"age":24,"country":"DE","holder":"student"\}} and ``verifies'' it by reading the bytes back.
+It is not a cryptographic baseline.
+It is the cost of not doing cryptography.
+Schnorr login proves the discrete logarithm and reveals nothing.
+The selective presentation is the age gate of Section~\ref{sec:prototype} with country \texttt{DE} and threshold 18.
+Schnorr verification is timed on a fixed proof.
+The selective verifier is timed on a fixed presentation, so the verify column does not include a second proof.
+
+\begin{table}[ht]
+  \centering
+  \caption{Median cost of three ways to satisfy an age-and-country check.}
+  \label{tab:cost}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & Prove (ms) & Verify (ms) & Message (B) & Disclosed (B) \\
+    \midrule
+    Plain JSON        & \PlainProveMs   & \PlainVerifyMs   & \PlainBytes   & \PlainDisclosed \\
+    Schnorr login     & \SchnorrProveMs & \SchnorrVerifyMs & \SchnorrBytes & \SchnorrDisclosed \\
+    Selective proof   & \SelectProveMs  & \SelectVerifyMs  & \SelectBytes  & \SelectDisclosed \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+  \begin{axis}[
+    ybar,
+    ymode=log,
+    bar width=9pt,
+    ymin=0.00005,
+    ymax=300,
+    ylabel={Median time (ms)},
+    symbolic x coords={Plain,Schnorr,Selective},
+    xtick=data,
+    enlarge x limits=0.32,
+    legend style={at={(0.5,-0.22)},anchor=north,legend columns=2},
+    width=\textwidth,
+    height=7.2cm,
+    log origin=infty
+  ]
+  \addplot[draw=black,fill=black!75] coordinates {(Plain,\PlainProveMs) (Schnorr,\SchnorrProveMs) (Selective,\SelectProveMs)};
+  \addplot[draw=black,fill=black!30] coordinates {(Plain,\PlainVerifyMs) (Schnorr,\SchnorrVerifyMs) (Selective,\SelectVerifyMs)};
+  \legend{Prover, Verifier}
+  \end{axis}
+  \end{tikzpicture}
+  \caption{The same times as Table~\ref{tab:cost}, on a logarithmic axis. Plain disclosure sits three to four orders of magnitude below a login proof. The age proof is about twenty times a login, not a thousand.}
+  \label{fig:time}
+\end{figure}
+
+\subsection{Reading the numbers}
+
+The plaintext credential discloses \PlainDisclosed{} bytes, including the age.
+The selective presentation discloses \SelectDisclosed{} bytes, the country code, and spends \SelectBytes{} bytes of proof to do it.
+The privacy gain is the disappearance of the age, not a smaller message.
+Anyone who markets a zero-knowledge login as ``less data on the wire'' is selling the wrong quantity.
+The wire gets longer.
+The verifier's database gets a predicate instead of a date of birth.
+
+Schnorr login is a few milliseconds (\SchnorrProveMs\,ms to prove, \SchnorrVerifyMs\,ms to verify) because it is two scalar multiplications on each side.
+The age proof is \SelectProveMs\,ms to build and \SelectVerifyMs\,ms to check.
+Verification is the same order as proving.
+That is the structural fact.
+A Groth16 verifier would not redo the eight bit proofs; it would check a constant-size equation \cite{groth2016}.
+The prototype has no succinctness to sell, and Table~\ref{tab:cost} would be misleading if it were captioned as a SNARK benchmark.
+
+Lee et al.\ already sit in the other regime: a 32-bit conditional in a succinct proof, after they stopped hashing inside the circuit, at 3.8\,ms \cite{lee2021}.
+The \SelectProveMs\,ms here is a pure-Python linear proof of an 8-bit relation on a laptop.
+It is evidence that the statement is cheap enough to demonstrate, and it is not a quote for a mobile wallet.
+A native implementation of the same sigma protocol would move the constant and would not change the shape: cost linear in the number of bits, verifier as busy as the prover.
+Bulletproofs or a small PLONK circuit are the upgrades once the predicate stops being an age \cite{buenz2018,gabizon2019}.
+
+\subsection{Cost beyond the stopwatch}
+
+Performance is the easy half of feasibility.
+The rest of the bill is institutional.
+
+\begin{itemize}
+  \item A trusted setup is a ceremony, a set of transcripts, and a party who must be believed to have deleted a trapdoor.
+        Sigma protocols and Bulletproofs do not have one.
+        Groth16 does.
+        For a national wallet the ceremony is a political object, not a compiler flag.
+  \item Revocation and tracing have to be designed with the proof, as Luong and Park do, or the proof will be wrapped in an online status list that sees every presentation \cite{luong2023}.
+        An online status list recreates the identity provider's log.
+  \item SD-JWT is already a standard \cite{fett2025}.
+        A predicate proof is not, in the wallet profiles now being written.
+        The integration cost is the gateway problem of Gr{\"u}ner et al.: an unmodified OpenID Connect relying party will not verify a Pedersen commitment \cite{gruener2019,hammann2020}.
+  \item Calldata and on-chain verification are a different budget again.
+        This prototype does not verify on a ledger and does not report gas.
+        An 1819-byte transcript is the wrong artifact to post; a succinct proof is the one those systems buy \cite{bensasson2014,groth2016}.
+\end{itemize}
+
+The practical recommendation is therefore narrower than ``use zero-knowledge proofs for authentication''.
+Use pairwise identifiers and SD-JWT when the verifier needs whole claims and the issuer can mint them.
+Use a predicate proof when the verifier's policy is a function the issuer should not have to anticipate, and when someone can operate the proof system.
+Use a succinct argument when verification must be cheaper than proving, or when the statement is no longer eight bits.
+POIDC remains the right repair for the OpenID Connect redirect leak, whether or not any of the above is deployed \cite{hammann2020}.
+
+\section{Research gaps}
+\label{sec:gaps}
+
+The measurements and the seed papers leave the same holes.
+
+\paragraph{Issuer binding.}
+Section~\ref{sec:prototype} shows a proof that does not authenticate the country and does not authenticate the commitment.
+A presentation without an issuer signature is a proof about a number the holder picked.
+Closing it is well understood and still the difference between a demo and a credential \cite{lee2021,rosenberg2023,sporny2022vc}.
+
+\paragraph{Predicates versus pre-issued claims.}
+SD-JWT and the wallet regulations will ship \texttt{over\_18} claims because they are compatible with existing verifiers \cite{fett2025,eidas2024}.
+The research question is which policies are too numerous or too sensitive to pre-issue.
+Age is a bad motivating example for that question, because the issuer can sign the Boolean.
+Location relative to a private set, a salary band that changes, or a predicate across two issuers are better ones.
+The prototype's statement is the simple case, chosen so the cost is measurable.
+
+\paragraph{The bridge back to OpenID Connect.}
+Unlinkable federated login and predicate presentations are different repairs, and deployments need both \cite{hammann2020,gruener2019}.
+There is still no boring, audited profile that carries a Groth16 or a Bulletproof presentation through an OpenID Connect gateway without the gateway learning the attribute.
+That profile is an engineering gap, not a cryptographic one.
+
+\paragraph{Tracing, revocation, and the second log.}
+Every construction that hides the holder from the issuer needs a story for stolen credentials and for court orders \cite{luong2023,pauwels2021,brickell2004}.
+The story tends to reintroduce an online party.
+Measuring only prover time hides that party.
+
+\paragraph{Setup, post-quantum migration, and proof size.}
+A wallet that standardizes on Groth16 inherits the setup and a pairing assumption \cite{groth2016}.
+A wallet that standardizes on STARKs inherits proofs that are awkward for QR codes and for smart cards \cite{bensasson2018}.
+Neither migration path is settled by the 2025 selective-disclosure RFC, because that RFC does not use either system.
+
+\section{Conclusion}
+
+Zero-knowledge proofs are not a layer one adds to authentication to ``improve privacy''.
+They are a way to change the statement the verifier checks.
+Centralized and federated systems reveal attributes because their tokens contain attributes.
+SD-JWT lets the holder choose which of those attributes to hand over, and still hands them over whole.
+A predicate proof is the first design in the list that can answer an age gate without a date of birth.
+
+On secp256k1, in Python, that proof costs about \SelectProveMs\,ms, about \SelectBytes{} bytes, and a verifier who works as hard as the prover.
+Those numbers are an argument for using the construction in a seminar and in a wallet prototype, and an argument against pretending it is a succinct on-chain credential.
+The cheaper privacy wins for federated login are still pairwise identifiers and a flow in which the identity provider does not see the relying party.
+The expensive privacy win is a proof whose statement was chosen by the verifier's policy rather than by the issuer's form.
+The prototype implements the expensive win for one predicate, and it refuses to hide the fact that the issuer is not yet in the protocol.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,27 @@
+{
+  "runs": 11,
+  "group": "secp256k1",
+  "rows": [
+    {
+      "scenario": "Plain disclosure",
+      "prove_ms": 0.002040993422269821,
+      "verify_ms": 0.00012497184798121452,
+      "proof_bytes": 44,
+      "disclosed_bytes": 44
+    },
+    {
+      "scenario": "Schnorr login",
+      "prove_ms": 4.499792004935443,
+      "verify_ms": 3.719666972756386,
+      "proof_bytes": 194,
+      "disclosed_bytes": 0
+    },
+    {
+      "scenario": "Selective presentation",
+      "prove_ms": 82.53062498988584,
+      "verify_ms": 68.0744590354152,
+      "proof_bytes": 1819,
+      "disclosed_bytes": 2
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+% Single-column academic report. Black text, Libertine, no corporate red.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tubreport}[2025/12/15 academic report]
+
+\RequirePackage[a4paper,margin=2.4cm,headheight=14pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[english]{babel}
+\RequirePackage{libertine}
+\RequirePackage[libertine]{newtxmath}
+\RequirePackage{microtype}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{listings}
+\RequirePackage{pgfplots}
+\pgfplotscreateplotcyclelist{bw}{%
+  {draw=black,fill=black!80}\\%
+  {draw=black,fill=black!30}\\%
+}
+\pgfplotsset{compat=1.17,cycle list name=bw}
+\usetikzlibrary{positioning,arrows.meta}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage{hyperref}
+
+\definecolor{codebg}{HTML}{F6F6F6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\setlist[itemize]{itemsep=0.2em,topsep=0.4em,leftmargin=1.3em}
+\setlist[enumerate]{itemsep=0.2em,topsep=0.4em,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,skip=0.55em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.05em}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{1.15em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.25em}
+
+\newcommand{\tubrunning}{Report}
+\newcommand{\pubdate}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Wang}
+\fancyhead[R]{\small\tubrunning}
+\fancyfoot[L]{\small\thepage}
+\fancyfoot[R]{\small Publication date: \pubdate}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=0.7em,
+  belowskip=0.5em
+}
+
+% Title, subtitle, author, date. No seminar label and no supervisor.
+\newcommand{\tubfront}[4]{%
+  \thispagestyle{fancy}%
+  \begin{center}
+    {\LARGE\bfseries #1\par}
+    \vspace{0.7em}
+    {\large #2\par}
+    \vspace{1.05em}
+    {\large\scshape #3\par}
+    \vspace{0.25em}
+    {Technische Universit\"at Berlin, Germany\par}
+    \vspace{0.45em}
+    {\small #4\par}
+  \end{center}
+  \vspace{0.2em}
+  \noindent\rule{\textwidth}{0.4pt}
+  \vspace{0.7em}
+}
+
+\renewcommand{\abstractname}{Abstract}
